@@ -1,0 +1,849 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>সবুজ ক্রাঞ্চ · অ্যাডমিন ড্যাশবোর্ড</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3C9 8 6 14 8 22c6 1 12-2 15-9-3 0-6 1-8 3 1-4 2-8 1-13z' fill='%23277a40'/%3E%3Cpath d='M16 29c0-6 2-11 7-16' stroke='%237fb35a' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700&family=Baloo+Da+2:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --brand:#277a40; --brand-700:#1f5c32; --brand-50:#eef6ef;
+    --bg:#f6f7f5; --surface:#ffffff; --surface-2:#f1f3f0;
+    --ink:#1d241f; --muted:#626d65; --line:#e4e7e2;
+    --ok:#1f7a3d; --ok-bg:#e4f3e8;
+    --warn:#a15c00; --warn-bg:#fdf0d9;
+    --bad:#b42318; --bad-bg:#fde8e6;
+    --shadow:0 1px 2px rgba(20,30,22,.05),0 2px 8px rgba(20,30,22,.04);
+    --radius:14px;
+    --font:'Anek Bangla','Noto Sans Bengali',system-ui,sans-serif;
+    --display:'Baloo Da 2','Anek Bangla','Noto Sans Bengali',system-ui,sans-serif;
+  }
+  [data-theme="dark"]{
+    --brand:#5fbf7a; --brand-700:#86d39b; --brand-50:#1b2b20;
+    --bg:#0f1411; --surface:#171e19; --surface-2:#1f2822;
+    --ink:#e7ece8; --muted:#97a39a; --line:#2a342d;
+    --ok:#7fd69a; --ok-bg:#183323;
+    --warn:#f2b660; --warn-bg:#3a2a12;
+    --bad:#ff8a80; --bad-bg:#3d1b18;
+    --shadow:none;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  button{font:inherit;color:inherit}
+  .app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+
+  /* Sidebar */
+  .sidebar{background:var(--surface);border-right:1px solid var(--line);padding:20px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:24px}
+  .logo{display:flex;align-items:center;gap:10px;padding:4px 10px;text-decoration:none;color:var(--ink)}
+  .logo b{font-family:var(--display);font-size:21px;font-weight:800;line-height:1}
+  .logo small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+  .nav{display:flex;flex-direction:column;gap:2px}
+  .nav a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:var(--muted);text-decoration:none;font-weight:500}
+  .nav a:hover{background:var(--surface-2);color:var(--ink)}
+  .nav a.active{background:var(--brand-50);color:var(--brand);font-weight:600}
+  .nav svg{width:19px;height:19px;flex:none}
+  .nav .count{margin-left:auto;background:var(--warn-bg);color:var(--warn);font-size:12px;font-weight:600;padding:0 8px;border-radius:99px}
+  .side-foot{margin-top:auto;padding:14px;border-radius:12px;background:var(--surface-2);font-size:13px;color:var(--muted)}
+  .side-foot strong{color:var(--ink);display:block;font-size:14px}
+
+  /* Top bar */
+  .main{min-width:0}
+  .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:14px 28px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .icon-btn.menu-btn{display:none}
+  .search{flex:1;max-width:440px;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:0 12px;height:40px}
+  .search:focus-within{border-color:var(--brand)}
+  .search input{border:0;outline:0;background:none;font:inherit;color:var(--ink);width:100%}
+  .search svg{width:17px;color:var(--muted);flex:none}
+  .top-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+  .icon-btn{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;cursor:pointer;position:relative}
+  .icon-btn:hover{border-color:var(--muted)}
+  .icon-btn svg{width:19px;height:19px}
+  .lang-btn{width:auto;padding:0 12px;font-size:13px;font-weight:700}
+  .dot{position:absolute;top:7px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--bad);border:2px solid var(--surface)}
+  .admin{display:flex;align-items:center;gap:10px;padding-left:8px}
+  .avatar{width:38px;height:38px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px}
+  .admin-name{line-height:1.2}
+  .admin-name b{display:block;font-size:14px}
+  .admin-name span{font-size:12px;color:var(--muted)}
+
+  /* Content */
+  .content{padding:28px;display:flex;flex-direction:column;gap:24px;max-width:1360px}
+  .head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .head h1{font-family:var(--display);font-size:28px;margin:0;line-height:1.2}
+  .head p{margin:4px 0 0;color:var(--muted)}
+  .verdict{display:flex;align-items:center;gap:10px;background:var(--brand-50);color:var(--brand);padding:10px 16px;border-radius:12px;font-weight:600}
+  .verdict svg{width:20px;height:20px}
+
+  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .stat{padding:20px}
+  .stat .label{color:var(--muted);font-size:14px;font-weight:500;display:flex;align-items:center;justify-content:space-between}
+  .stat .label svg{width:18px;height:18px;color:var(--muted)}
+  .stat .value{font-family:var(--display);font-size:32px;font-weight:700;margin:8px 0 6px;line-height:1.1;font-variant-numeric:tabular-nums}
+  .stat.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  [data-theme="dark"] .stat.primary{color:#0f1411}
+  .stat.primary .label,.stat.primary .label svg,.stat.primary .sub{color:inherit;opacity:.85}
+  .sub{font-size:13px;color:var(--muted)}
+  .up{color:var(--ok);font-weight:600}
+  .down{color:var(--bad);font-weight:600}
+  .stat.primary .up{color:inherit}
+
+  .grid-2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px}
+  .panel{padding:20px 22px}
+  .panel-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+  .panel-h h2{font-size:17px;margin:0;font-weight:600}
+  .panel-h .sub{margin-top:2px}
+  .link{color:var(--brand);font-weight:600;font-size:14px;text-decoration:none}
+  .seg{display:flex;background:var(--surface-2);border-radius:9px;padding:3px}
+  .seg button{border:0;background:none;padding:5px 12px;border-radius:7px;font-size:13px;cursor:pointer;color:var(--muted)}
+  .seg button.on{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:var(--shadow)}
+
+  /* Chart */
+  .chart-panel{display:flex;flex-direction:column}
+  .chart-wrap{position:relative;flex:1;min-height:260px}
+  .chart-total{display:flex;gap:28px;margin-bottom:10px}
+  .chart-total div b{font-family:var(--display);font-size:22px;display:block;line-height:1.2}
+  .chart{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .chart .grid{stroke:var(--line);stroke-width:1}
+  .chart .axis{fill:var(--muted);font-size:12px;font-family:var(--font)}
+  .chart .bar{fill:var(--brand);opacity:.28;transition:opacity .15s}
+  .chart .bar.today{opacity:1}
+  .chart .bar:hover{opacity:.75}
+  .chart .bar-val{fill:var(--ink);font-size:12px;font-weight:600;font-family:var(--font)}
+  .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 10px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-110%);opacity:0;transition:opacity .1s}
+
+  /* Lists */
+  .list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+  .item{display:flex;align-items:center;gap:12px}
+  .thumb{width:40px;height:40px;border-radius:10px;flex:none;display:grid;place-items:center;font-size:20px;background:var(--surface-2)}
+  .item-main{flex:1;min-width:0}
+  .item-main b{display:block;font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar-track{height:6px;background:var(--surface-2);border-radius:99px;margin-top:6px;overflow:hidden}
+  .bar-fill{height:100%;background:var(--brand);border-radius:99px}
+  .bar-fill.low{background:var(--bad)}
+  .bar-fill.mid{background:var(--warn)}
+  .item-num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;font-size:14.5px}
+  .item-num span{display:block;font-weight:400;font-size:12.5px;color:var(--muted)}
+  .divider{height:1px;background:var(--line);margin:20px 0}
+
+  /* Table */
+  .table-wrap{overflow-x:auto;margin:0 -22px -20px}
+  table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:720px}
+  th{text-align:left;font-weight:500;color:var(--muted);font-size:13px;padding:10px 22px;border-bottom:1px solid var(--line);background:var(--surface-2)}
+  td{padding:13px 22px;border-bottom:1px solid var(--line);white-space:nowrap}
+  tr:last-child td{border-bottom:0}
+  tbody tr:hover td{background:var(--surface-2)}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .oid{font-weight:600;color:var(--brand)}
+  .cust b{display:block;font-weight:600}
+  .cust span{font-size:12.5px;color:var(--muted)}
+  .badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:600}
+  .badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+  .b-pending{background:var(--warn-bg);color:var(--warn)}
+  .b-delivered{background:var(--ok-bg);color:var(--ok)}
+  .b-cancelled{background:var(--bad-bg);color:var(--bad)}
+  .empty{padding:28px;text-align:center;color:var(--muted)}
+
+  /* Pages */
+  .page{display:flex;flex-direction:column;gap:24px}
+  .page[hidden]{display:none}
+  .section-h{display:flex;align-items:baseline;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+  .section-h h2{font-size:17px;margin:0;font-weight:600}
+  .pack-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+  .pack-grid .empty{grid-column:1/-1}
+  .pack{padding:20px}
+  .pack-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
+  .thumb.big{width:52px;height:52px;font-size:26px;border-radius:12px}
+  .thumb.sm{width:32px;height:32px;font-size:16px;border-radius:8px}
+  .pack h3{margin:0;font-size:18px;font-weight:600}
+  .price{font-family:var(--display);font-size:28px;font-weight:700;margin:12px 0;font-variant-numeric:tabular-nums}
+  .price s{font-size:16px;color:var(--muted);font-weight:500}
+  .pack-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:1px solid var(--line);padding-top:12px}
+  .pack-stats b{display:block;font-size:15px}
+  .flav{display:inline-flex;align-items:center;gap:10px}
+  .avatar.sm{width:34px;height:34px;font-size:13px;flex:none}
+  em.badge{font-style:normal}
+  .badge.tiny{font-size:11px;padding:1px 7px;margin-left:4px;vertical-align:middle}
+  .badge.tiny::before{display:none}
+  .tab-n{font-size:12px;color:var(--muted);margin-left:2px}
+  .settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+  .settings h2{font-size:17px;margin:0 0 14px;font-weight:600}
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+  .field:last-child{margin-bottom:0}
+  .field span{font-size:13.5px;color:var(--muted);font-weight:500}
+  .field input{height:42px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;background:var(--surface);color:var(--ink)}
+  .field input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-50)}
+  .switch-row{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+  .switch-row:last-child{border-bottom:0}
+  .switch-row input[type=checkbox]{position:absolute;opacity:0;width:1px;height:1px}
+  .switch{width:42px;height:24px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:background .15s}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+  input:checked + .switch{background:var(--brand)}
+  input:checked + .switch::after{transform:translateX(18px)}
+  input:focus-visible + .switch{outline:2px solid var(--brand);outline-offset:2px}
+  .form-actions{grid-column:1/-1;display:flex;justify-content:flex-end;align-items:center;gap:10px}
+  .saved-msg{color:var(--ok);font-weight:600;margin-right:auto}
+  .btn{height:42px;padding:0 20px;border-radius:10px;border:0;background:var(--brand);color:#fff;font-weight:600;cursor:pointer}
+  [data-theme="dark"] .btn{color:#0f1411}
+  .btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
+
+  .overlay{display:none}
+
+  @media (max-width:1180px){
+    .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .grid-2{grid-template-columns:1fr}
+    .pack-grid{grid-template-columns:1fr}
+  }
+  @media (max-width:860px){
+    .app{grid-template-columns:minmax(0,1fr)}
+    .sidebar{position:fixed;left:0;top:0;z-index:40;width:260px;transform:translateX(-100%);transition:transform .22s ease}
+    .sidebar.open{transform:none;box-shadow:0 0 40px rgba(0,0,0,.25)}
+    .overlay.show{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:30}
+    .icon-btn.menu-btn{display:grid}
+    .topbar{padding:12px 16px}
+    .content{padding:18px 16px}
+    .settings{grid-template-columns:1fr}
+    .admin-name{display:none}
+  }
+  @media (max-width:560px){
+    .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .top-right{gap:6px}
+    .icon-btn{width:36px;height:36px}
+    .lang-btn{padding:0 9px}
+    .admin{padding-left:2px}
+    .panel-h{flex-wrap:wrap}
+    .chart-total{gap:18px}
+    .stat{padding:14px}
+    .stat .value{font-size:24px}
+    .search{display:none}
+    .head h1{font-size:23px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <a class="logo" href="#">
+      <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C9 8 6 14 8 22c6 1 12-2 15-9-3 0-6 1-8 3 1-4 2-8 1-13z" fill="#277a40"/><path d="M16 29c0-6 2-11 7-16" stroke="#7fb35a" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+      <span><b data-i18n="brand">সবুজ ক্রাঞ্চ</b><small data-i18n="brandSub">অ্যাডমিন প্যানেল</small></span>
+    </a>
+    <nav class="nav">
+      <a href="#dashboard" data-page="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</a>
+      <a href="#orders" data-page="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Orders<span class="count" id="navPending"></span></a>
+      <a href="#products" data-page="products"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/></svg>Products</a>
+      <a href="#customers" data-page="customers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4a4 4 0 0 1 0 8"/><path d="M22 21a7 7 0 0 0-4-6.3"/></svg>Customers</a>
+      <a href="#settings" data-page="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</a>
+    </nav>
+    <div class="side-foot"><strong data-i18n="whTitle">ঢাকা ওয়্যারহাউস</strong><span data-i18n="whText">ডেলিভারি চার্জ: ঢাকা ৳৭০ · বাইরে ৳১৩০</span></div>
+  </aside>
+  <div class="overlay" id="overlay"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" data-i18n-aria="aMenu" aria-label="মেনু খুলুন"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <label class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="search" type="search" data-i18n-ph="searchPh" placeholder="অর্ডার, কাস্টমার বা এলাকা খুঁজুন…">
+      </label>
+      <div class="top-right">
+        <button class="icon-btn lang-btn" id="langBtn" data-i18n-aria="aLang" aria-label="Switch to English">EN</button>
+        <button class="icon-btn" id="themeBtn" data-i18n-aria="aTheme" aria-label="ডার্ক মোড"><svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+        <button class="icon-btn" data-i18n-aria="aNotif" aria-label="নোটিফিকেশন (৩টি নতুন)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span class="dot"></span></button>
+        <div class="admin">
+          <div class="avatar" aria-hidden="true" data-i18n="initials">রা</div>
+          <div class="admin-name"><b data-i18n="adminName">রাকিবুল হাসান</b><span data-i18n="adminRole">স্টোর অ্যাডমিন</span></div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="page" id="page-dashboard">
+      <div class="head">
+        <div>
+          <h1 data-i18n="greet">শুভ সন্ধ্যা, রাকিবুল 👋</h1>
+          <p data-i18n="dateLine">শুক্রবার, ২৭ নভেম্বর ২০২৬ · সন্ধ্যা ৬:৪৫ পর্যন্ত আপডেট</p>
+        </div>
+        <div class="verdict" id="verdict"></div>
+      </div>
+
+      <section class="stats" id="stats"></section>
+
+      <section class="grid-2">
+        <div class="card panel chart-panel">
+          <div class="panel-h">
+            <div><h2 id="chartTitle">সপ্তাহের বিক্রি</h2><div class="sub" id="chartSub">শেষ ৭ দিন, ৳ টাকায়</div></div>
+            <div class="seg" role="tablist" id="rangeSeg"><button class="on" data-range="7" role="tab" aria-selected="true" data-i18n="r7">৭ দিন</button><button data-range="30" role="tab" aria-selected="false" data-i18n="r30">৩০ দিন</button></div>
+          </div>
+          <div class="chart-total" id="chartTotals"></div>
+          <div class="chart-wrap">
+            <svg class="chart" id="chart" role="img" aria-label="শেষ ৭ দিনের বিক্রির বার চার্ট"></svg>
+            <div class="tip" id="tip"></div>
+          </div>
+        </div>
+
+        <div class="card panel">
+          <div class="panel-h"><div><h2 data-i18n="topTitle">টপ প্রোডাক্ট</h2><div class="sub" data-i18n="topSub">এই সপ্তাহে বিক্রি হওয়া প্যাক</div></div><a class="link" href="#products" data-i18n="viewAll">সব দেখুন</a></div>
+          <ul class="list" id="topList"></ul>
+          <div class="divider"></div>
+          <div class="panel-h"><div><h2 data-i18n="lowTitle">স্টক কম ⚠️</h2><div class="sub" data-i18n="lowSub">৫০ গ্রাম পাউচ, ওয়্যারহাউসে বাকি</div></div><a class="link" href="#products" data-i18n="restock">রিস্টক</a></div>
+          <ul class="list" id="lowList"></ul>
+        </div>
+      </section>
+
+      <section class="card panel">
+        <div class="panel-h">
+          <div><h2 data-i18n="ordTitle">সাম্প্রতিক অর্ডার</h2><div class="sub" id="orderCount"></div></div>
+          <a class="link" href="#orders" data-i18n="allOrders">সব অর্ডার →</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th data-i18n="thOrder">অর্ডার</th><th data-i18n="thCust">কাস্টমার</th><th data-i18n="thPack">প্যাক</th><th data-i18n="thTime">সময়</th><th data-i18n="thPay">পেমেন্ট</th><th class="num" data-i18n="thTotal">মোট</th><th data-i18n="thStatus">স্ট্যাটাস</th></tr></thead>
+            <tbody id="orders"></tbody>
+          </table>
+        </div>
+      </section>
+      </div>
+      <div class="page" id="page-orders" hidden></div>
+      <div class="page" id="page-products" hidden></div>
+      <div class="page" id="page-customers" hidden></div>
+      <div class="page" id="page-settings" hidden></div>
+    </main>
+  </div>
+</div>
+
+<script>
+/* ---------- Language ---------- */
+let lang = 'bn';
+try { lang = localStorage.getItem('sc-lang') || 'bn'; } catch (e) {}
+const num = n => Number(n).toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-IN');
+const tk = n => '৳' + num(n);
+const L = o => (o && typeof o === 'object' && 'bn' in o) ? o[lang] : o;   // pick {bn,en}
+
+const T = {
+  bn: {
+    title:'সবুজ ক্রাঞ্চ · অ্যাডমিন ড্যাশবোর্ড', brand:'সবুজ ক্রাঞ্চ', brandSub:'অ্যাডমিন প্যানেল',
+    whTitle:'ঢাকা ওয়্যারহাউস', whText:'ডেলিভারি চার্জ: ঢাকা ৳৭০ · বাইরে ৳১৩০',
+    searchPh:'অর্ডার, কাস্টমার বা এলাকা খুঁজুন…',
+    aMenu:'মেনু খুলুন', aTheme:'ডার্ক মোড', aNotif:'নোটিফিকেশন (৩টি নতুন)', aLang:'Switch to English', langBtn:'EN',
+    initials:'রা', adminName:'রাকিবুল হাসান', adminRole:'স্টোর অ্যাডমিন',
+    greet:'শুভ সন্ধ্যা, রাকিবুল 👋', dateLine:'শুক্রবার, ২৭ নভেম্বর ২০২৬ · সন্ধ্যা ৬:৪৫ পর্যন্ত আপডেট',
+    verdict:'আজ এই সপ্তাহের সেরা দিন',
+    r7:'৭ দিন', r30:'৩০ দিন', kilo:'হা', today:'আজ',
+    t7:'সপ্তাহের বিক্রি', s7:'শেষ ৭ দিন, ৳ টাকায়', c7:'এই সপ্তাহ', p7:'আগের সপ্তাহের তুলনায়', a7:'শেষ ৭ দিনের বিক্রির বার চার্ট',
+    t30:'মাসের বিক্রি', s30:'শেষ ৩০ দিন, ৳ টাকায়', c30:'শেষ ৩০ দিন', p30:'আগের ৩০ দিনের তুলনায়', a30:'শেষ ৩০ দিনের বিক্রির বার চার্ট',
+    topTitle:'টপ প্রোডাক্ট', topSub:'এই সপ্তাহে বিক্রি হওয়া প্যাক', viewAll:'সব দেখুন', packs:n=>`${n}টি প্যাক`,
+    lowTitle:'স্টক কম ⚠️', lowSub:'৫০ গ্রাম পাউচ, ওয়্যারহাউসে বাকি', restock:'রিস্টক',
+    left:n=>`${n}টি`, urgent:'আজই অর্ডার দিন', soon:'৩–৪ দিন চলবে',
+    ordTitle:'সাম্প্রতিক অর্ডার', allOrders:'সব অর্ডার →', ordAll:'আজকের শেষ ১২টি অর্ডার',
+    ordFound:(q,n)=>`"${q}" — ${n}টি মিলেছে`, empty:'কোনো অর্ডার পাওয়া যায়নি',
+    thOrder:'অর্ডার', thCust:'কাস্টমার', thPack:'প্যাক', thTime:'সময়', thPay:'পেমেন্ট', thTotal:'মোট', thStatus:'স্ট্যাটাস',
+    days:['শনি','রবি','সোম','মঙ্গল','বুধ','বৃহঃ'],
+    months:['জানু','ফেব্রু','মার্চ','এপ্রি','মে','জুন','জুলা','আগ','সেপ্টে','অক্টো','নভে','ডিসে'],
+  },
+  en: {
+    title:'Sobuj Crunch · Admin Dashboard', brand:'Sobuj Crunch', brandSub:'Admin panel',
+    whTitle:'Dhaka warehouse', whText:'Delivery: Dhaka ৳70 · Outside ৳130',
+    searchPh:'Search orders, customers or areas…',
+    aMenu:'Open menu', aTheme:'Dark mode', aNotif:'Notifications (3 new)', aLang:'বাংলায় দেখুন', langBtn:'বাংলা',
+    initials:'RH', adminName:'Rakibul Hasan', adminRole:'Store admin',
+    greet:'Good evening, Rakibul 👋', dateLine:'Friday, 27 November 2026 · Updated 6:45 PM',
+    verdict:'Best day of the week so far',
+    r7:'7 days', r30:'30 days', kilo:'k', today:'Today',
+    t7:'Weekly sales', s7:'Last 7 days, in ৳', c7:'This week', p7:'vs. last week', a7:'Bar chart of sales for the last 7 days',
+    t30:'Monthly sales', s30:'Last 30 days, in ৳', c30:'Last 30 days', p30:'vs. previous 30 days', a30:'Bar chart of sales for the last 30 days',
+    topTitle:'Top products', topSub:'Packs sold this week', viewAll:'View all', packs:n=>`${n} packs`,
+    lowTitle:'Low stock ⚠️', lowSub:'50 g pouches left in the warehouse', restock:'Restock',
+    left:n=>`${n} left`, urgent:'Reorder today', soon:'Lasts 3–4 days',
+    ordTitle:'Recent orders', allOrders:'All orders →', ordAll:"Today's last 12 orders",
+    ordFound:(q,n)=>`"${q}" — ${n} found`, empty:'No orders found',
+    thOrder:'Order', thCust:'Customer', thPack:'Pack', thTime:'Time', thPay:'Payment', thTotal:'Total', thStatus:'Status',
+    days:['Sat','Sun','Mon','Tue','Wed','Thu'],
+    months:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+  },
+};
+const t = k => T[lang][k];
+
+/* ---------- Data ---------- */
+const fmtDate = dt => num(dt.getDate()) + ' ' + t('months')[dt.getMonth()];
+
+// 30 days: 29 Oct – 27 Nov 2026. The last 7 are the weekly view.
+const sales = [24180,25940,27310,23870,26420,25150,28630,27040,26310,29480,28120,27590,
+               30260,29870,28440,31620,30150,29330,32480,31070,30690,33840,32260,
+               31840,36290,33470,39120,35660,41230,48760];
+const prevTotals = {7:231480, 30:798600};
+function series(n){
+  return sales.slice(-n).map((v, i, arr) => {
+    const dt = new Date(2026, 10, 27 - (arr.length - 1 - i));
+    const isToday = i === arr.length - 1;
+    const label = n <= 7 ? (isToday ? t('today') : t('days')[i]) : (isToday ? t('today') : fmtDate(dt));
+    return {label, date: fmtDate(dt), v, today: isToday};
+  });
+}
+
+const stats = [
+  {label:{bn:'আজকের বিক্রি',en:"Today's sales"}, value:()=>tk(48760), primary:true,
+   sub:{bn:'<span class="up">▲ ১৮.৩%</span> গতকালের (৳৪১,২৩০) চেয়ে', en:'<span class="up">▲ 18.3%</span> vs. yesterday (৳41,230)'},
+   icon:'<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>'},
+  {label:{bn:'আজকের অর্ডার',en:"Today's orders"}, value:()=>num(42),
+   sub:{bn:'<span class="up">▲ ৭টি</span> বেশি · গড় ৳১,১৬১', en:'<span class="up">▲ 7</span> more · avg ৳1,161'},
+   icon:'<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/>'},
+  {label:{bn:'নতুন কাস্টমার',en:'New customers'}, value:()=>num(17),
+   sub:{bn:'<span class="up">▲ ৪ জন</span> · ১১ জন ফেসবুক থেকে', en:'<span class="up">▲ 4</span> · 11 from Facebook'},
+   icon:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M19 8v6M16 11h6"/>'},
+  {label:{bn:'পেন্ডিং অর্ডার',en:'Pending orders'}, value:()=>num(9),
+   sub:{bn:'<span class="down">৩টি</span> ২৪ ঘণ্টার বেশি পুরোনো', en:'<span class="down">3</span> older than 24 hours'},
+   icon:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'},
+];
+
+const topProducts = [
+  {name:{bn:'ফ্যামিলি কম্বো (৬ × ৫০ গ্রাম)',en:'Family Combo (6 × 50 g)'}, price:1999, sold:64, icon:'🧺'},
+  {name:{bn:'সাপ্তাহিক প্যাক (৩ × ৫০ গ্রাম)',en:'Weekly Pack (3 × 50 g)'}, price:1099, sold:97, icon:'🥕'},
+  {name:{bn:'ট্রায়াল প্যাক (১ × ৫০ গ্রাম)',en:'Trial Pack (1 × 50 g)'}, price:399, sold:58, icon:'🍌'},
+];
+
+const low = [
+  {name:{bn:'কাঁঠাল ক্রিস্পস',en:'Jackfruit Crisps'}, left:38, max:400, icon:'🟡'},
+  {name:{bn:'কিউই ক্রিস্পস',en:'Kiwi Crisps'}, left:64, max:400, icon:'🥝'},
+  {name:{bn:'ঢেঁড়স ক্রিস্পস',en:'Okra Crisps'}, left:112, max:400, icon:'🌿'},
+  {name:{bn:'স্ট্রবেরি ক্রিস্পস',en:'Strawberry Crisps'}, left:131, max:400, icon:'🍓'},
+  {name:{bn:'মিষ্টি আলু ক্রিস্পস',en:'Sweet Potato Crisps'}, left:148, max:400, icon:'🍠'},
+];
+
+const P = {
+  family:{bn:'ফ্যামিলি কম্বো',en:'Family Combo'}, weekly:{bn:'সাপ্তাহিক প্যাক',en:'Weekly Pack'},
+  weekly2:{bn:'সাপ্তাহিক প্যাক × ২',en:'Weekly Pack × 2'}, trial:{bn:'ট্রায়াল প্যাক',en:'Trial Pack'},
+  trial2:{bn:'ট্রায়াল প্যাক × ২',en:'Trial Pack × 2'}, family2:{bn:'ফ্যামিলি কম্বো × ২',en:'Family Combo × 2'},
+};
+const PAY = {cod:{bn:'ক্যাশ অন ডেলিভারি',en:'Cash on delivery'}, bkash:{bn:'বিকাশ',en:'bKash'}, nagad:{bn:'নগদ',en:'Nagad'}};
+const orders = [
+  {id:'SC-20471', name:{bn:'নুসরাত জাহান',en:'Nusrat Jahan'}, area:{bn:'ধানমন্ডি, ঢাকা',en:'Dhanmondi, Dhaka'}, pack:P.family, time:{bn:'সন্ধ্যা ৬:৩২',en:'6:32 PM'}, pay:PAY.cod, total:1999+70, st:'pending'},
+  {id:'SC-20470', name:{bn:'তানভীর আহমেদ',en:'Tanvir Ahmed'}, area:{bn:'আগ্রাবাদ, চট্টগ্রাম',en:'Agrabad, Chattogram'}, pack:P.weekly, time:{bn:'সন্ধ্যা ৬:১০',en:'6:10 PM'}, pay:PAY.bkash, total:1099+130, st:'pending'},
+  {id:'SC-20469', name:{bn:'ফারহানা ইসলাম',en:'Farhana Islam'}, area:{bn:'মিরপুর ১০, ঢাকা',en:'Mirpur 10, Dhaka'}, pack:P.weekly2, time:{bn:'বিকেল ৫:৪৮',en:'5:48 PM'}, pay:PAY.cod, total:2198+70, st:'delivered'},
+  {id:'SC-20468', name:{bn:'মাহমুদুল করিম',en:'Mahmudul Karim'}, area:{bn:'উত্তরা, ঢাকা',en:'Uttara, Dhaka'}, pack:P.trial, time:{bn:'বিকেল ৫:২১',en:'5:21 PM'}, pay:PAY.nagad, total:399+70, st:'delivered'},
+  {id:'SC-20467', name:{bn:'সাবরিনা আক্তার',en:'Sabrina Akter'}, area:{bn:'জিন্দাবাজার, সিলেট',en:'Zindabazar, Sylhet'}, pack:P.family, time:{bn:'বিকেল ৪:৫৫',en:'4:55 PM'}, pay:PAY.cod, total:1999+130, st:'cancelled'},
+  {id:'SC-20466', name:{bn:'আরিফ হোসেন',en:'Arif Hossain'}, area:{bn:'বনানী, ঢাকা',en:'Banani, Dhaka'}, pack:P.family, time:{bn:'বিকেল ৪:৩০',en:'4:30 PM'}, pay:PAY.bkash, total:1999+70, st:'delivered'},
+  {id:'SC-20465', name:{bn:'শারমিন সুলতানা',en:'Sharmin Sultana'}, area:{bn:'সোনাডাঙ্গা, খুলনা',en:'Sonadanga, Khulna'}, pack:P.weekly, time:{bn:'বিকেল ৩:৫২',en:'3:52 PM'}, pay:PAY.cod, total:1099+130, st:'pending'},
+  {id:'SC-20464', name:{bn:'রাশেদ চৌধুরী',en:'Rashed Chowdhury'}, area:{bn:'মোহাম্মদপুর, ঢাকা',en:'Mohammadpur, Dhaka'}, pack:P.trial2, time:{bn:'দুপুর ২:৪০',en:'2:40 PM'}, pay:PAY.cod, total:798+70, st:'delivered'},
+  {id:'SC-20463', name:{bn:'জান্নাতুল ফেরদৌস',en:'Jannatul Ferdous'}, area:{bn:'সাহেব বাজার, রাজশাহী',en:'Shaheb Bazar, Rajshahi'}, pack:P.family, time:{bn:'দুপুর ১:৫৫',en:'1:55 PM'}, pay:PAY.bkash, total:1999+130, st:'delivered'},
+  {id:'SC-20462', name:{bn:'ইমরান খান',en:'Imran Khan'}, area:{bn:'বসুন্ধরা আ/এ, ঢাকা',en:'Bashundhara R/A, Dhaka'}, pack:P.weekly, time:{bn:'দুপুর ১:১৮',en:'1:18 PM'}, pay:PAY.cod, total:1099+70, st:'cancelled'},
+  {id:'SC-20461', name:{bn:'তাসলিমা বেগম',en:'Taslima Begum'}, area:{bn:'কান্দিরপাড়, কুমিল্লা',en:'Kandirpar, Cumilla'}, pack:P.weekly, time:{bn:'দুপুর ১২:৪৪',en:'12:44 PM'}, pay:PAY.cod, total:1099+130, st:'pending'},
+  {id:'SC-20460', name:{bn:'সাকিব হাসান',en:'Sakib Hasan'}, area:{bn:'গুলশান ২, ঢাকা',en:'Gulshan 2, Dhaka'}, pack:P.family2, time:{bn:'সকাল ১১:৫০',en:'11:50 AM'}, pay:PAY.nagad, total:3998+70, st:'delivered'},
+];
+const stLabel = {pending:'Pending', delivered:'Delivered', cancelled:'Cancelled'};
+
+/* ---------- Static text ---------- */
+function applyStatic(){
+  document.documentElement.lang = lang;
+  document.title = t('title');
+  document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => el.placeholder = t(el.dataset.i18nPh));
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', t(el.dataset.i18nAria)));
+  document.getElementById('langBtn').textContent = t('langBtn');
+  document.getElementById('navPending').textContent = num(9);
+  document.getElementById('verdict').innerHTML =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>' + t('verdict');
+}
+
+function renderStats(){
+  document.getElementById('stats').innerHTML = stats.map(s => `
+    <div class="card stat${s.primary?' primary':''}">
+      <div class="label">${L(s.label)}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${s.icon}</svg></div>
+      <div class="value">${s.value()}</div>
+      <div class="sub">${L(s.sub)}</div>
+    </div>`).join('');
+}
+
+/* ---------- Chart ---------- */
+let range = 7;
+function drawTotals(){
+  const data = series(range), prev = prevTotals[range];
+  const total = data.reduce((a,b)=>a+b.v,0);
+  const change = (total - prev) / prev * 100, up = change >= 0;
+  document.getElementById('chartTitle').textContent = t('t'+range);
+  document.getElementById('chartSub').textContent = t('s'+range);
+  document.getElementById('chart').setAttribute('aria-label', t('a'+range));
+  document.getElementById('chartTotals').innerHTML = `
+    <div><span class="sub">${t('c'+range)}</span><b>${tk(total)}</b></div>
+    <div><span class="sub">${t('p'+range)}</span><b class="${up?'up':'down'}">${up?'▲':'▼'} ${num(Math.abs(change).toFixed(1))}%</b></div>`;
+}
+
+function drawChart(){
+  const data = series(range), n = data.length, wide = n > 7;
+  const svg = document.getElementById('chart');
+  const W = svg.clientWidth || 600, H = svg.clientHeight || 260, padL = 44, padB = 28, padT = 22;
+  const max = 50000, steps = [0,10000,20000,30000,40000,50000];
+  const cw = (W - padL) / n, bw = Math.min(46, cw * (wide ? .7 : .55));
+  const y = v => padT + (H - padT - padB) * (1 - v / max);
+  let out = '';
+  steps.forEach(s => {
+    out += `<line class="grid" x1="${padL}" x2="${W}" y1="${y(s)}" y2="${y(s)}"/>`;
+    out += `<text class="axis" x="${padL-8}" y="${y(s)+4}" text-anchor="end">${s ? num(s/1000)+t('kilo') : num(0)}</text>`;
+  });
+  data.forEach((d,i) => {
+    const x = padL + cw*i + (cw-bw)/2, top = y(d.v), h = y(0) - top;
+    out += `<rect class="bar${d.today?' today':''}" x="${x}" y="${top}" width="${bw}" height="${h}" rx="${Math.min(6, bw/3)}" data-i="${i}"/>`;
+    // On the 30-day view, right-align today's labels so they don't run off the edge
+    const edge = d.today && (wide || W < 520);
+    const anchor = edge ? 'end' : 'middle', lx = edge ? x + bw : x + bw/2;
+    if (d.today) out += `<text class="bar-val" x="${lx}" y="${top-7}" text-anchor="${anchor}">${tk(d.v)}</text>`;
+    // 30-day view: label every 5th day, counting back from today, so dates don't overlap
+    if (!wide || (n - 1 - i) % 5 === 0)
+      out += `<text class="axis" x="${wide && d.today ? x + bw : x + bw/2}" y="${H-8}" text-anchor="${wide && d.today ? 'end' : 'middle'}" ${d.today?'style="font-weight:700;fill:var(--ink)"':''}>${d.label}</text>`;
+  });
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = out;
+  const tip = document.getElementById('tip');
+  svg.querySelectorAll('.bar').forEach(b => {
+    b.addEventListener('mousemove', e => {
+      const d = data[b.dataset.i], r = svg.getBoundingClientRect();
+      tip.innerHTML = `${d.date}: <b>${tk(d.v)}</b>`;
+      tip.style.left = (e.clientX - r.left) + 'px';
+      tip.style.top = (e.clientY - r.top) + 'px';
+      tip.style.opacity = 1;
+    });
+    b.addEventListener('mouseleave', () => tip.style.opacity = 0);
+  });
+}
+addEventListener('resize', drawChart);
+
+document.querySelectorAll('#rangeSeg button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    range = Number(btn.dataset.range);
+    document.querySelectorAll('#rangeSeg button').forEach(b => {
+      const on = b === btn;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on);
+    });
+    document.getElementById('tip').style.opacity = 0;
+    drawTotals();
+    drawChart();
+  });
+});
+
+/* ---------- Lists ---------- */
+function renderLists(){
+  const maxSold = Math.max(...topProducts.map(p=>p.sold));
+  document.getElementById('topList').innerHTML = topProducts.map(p => `
+    <li class="item"><div class="thumb">${p.icon}</div>
+      <div class="item-main"><b>${L(p.name)}</b><div class="bar-track"><div class="bar-fill" style="width:${p.sold/maxSold*100}%"></div></div></div>
+      <div class="item-num">${tk(p.sold*p.price)}<span>${t('packs')(num(p.sold))}</span></div></li>`).join('');
+
+  document.getElementById('lowList').innerHTML = low.map(p => {
+    const pct = p.left/p.max*100, urgent = pct < 15;
+    return `<li class="item"><div class="thumb">${p.icon}</div>
+      <div class="item-main"><b>${L(p.name)}</b><div class="bar-track"><div class="bar-fill ${urgent?'low':'mid'}" style="width:${pct}%"></div></div></div>
+      <div class="item-num" style="color:var(--${urgent?'bad':'warn'})">${t('left')(num(p.left))}<span>${urgent?t('urgent'):t('soon')}</span></div></li>`;
+  }).join('');
+}
+
+/* ---------- Orders ---------- */
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function renderOrders(){
+  const q = document.getElementById('search').value.trim().toLowerCase();
+  // Search both languages, so "Mirpur" and "মিরপুর" both work
+  const hay = o => [o.id, stLabel[o.st], ...[o.name,o.area,o.pack,o.pay].flatMap(f => [f.bn, f.en])].join(' ').toLowerCase();
+  const rows = orders.filter(o => !q || hay(o).includes(q));
+  document.getElementById('orderCount').textContent = q ? t('ordFound')(esc(q), num(rows.length)) : t('ordAll');
+  document.getElementById('orders').innerHTML = rows.length ? rows.map(o => `
+    <tr><td class="oid">#${o.id}</td>
+      <td class="cust"><b>${L(o.name)}</b><span>${L(o.area)}</span></td>
+      <td>${L(o.pack)}</td><td>${L(o.time)}</td><td>${L(o.pay)}</td>
+      <td class="num"><b>${tk(o.total)}</b></td>
+      <td><span class="badge b-${o.st}">${stLabel[o.st]}</span></td></tr>`).join('')
+    : `<tr><td colspan="7" class="empty">${t('empty')}</td></tr>`;
+}
+
+/* ================= Sidebar pages ================= */
+Object.assign(T.bn, {
+  pgOrders:'অর্ডার', pgOrdersSub:'শেষ ৩ দিনের অর্ডার', pgProducts:'প্রোডাক্ট', pgProductsSub:'প্যাক আর ফ্লেভারের স্টক',
+  pgCustomers:'কাস্টমার', pgCustomersSub:'সবচেয়ে বেশি কেনা কাস্টমার', pgSettings:'সেটিংস', pgSettingsSub:'দোকানের তথ্য, ডেলিভারি আর পেমেন্ট',
+  phOrders:'অর্ডার নম্বর, কাস্টমার বা এলাকা খুঁজুন…', phProducts:'প্রোডাক্ট বা ফ্লেভার খুঁজুন…', phCustomers:'কাস্টমারের নাম বা এলাকা খুঁজুন…',
+  fAll:'সব', thDate:'তারিখ ও সময়', shown:n=>`${n}টি অর্ডার দেখাচ্ছে`,
+  packsTitle:'প্যাক', packsSub:'ওয়েবসাইটে যেগুলো বিক্রি হচ্ছে', regular:'আগের দাম', soldWeek:'এই সপ্তাহে বিক্রি', revenue:'আয়', active:'চালু',
+  invTitle:'ফ্লেভারের স্টক', invSub:'৫০ গ্রাম পাউচ · ওয়্যারহাউসে সর্বোচ্চ ৪০০টি', thFlavour:'ফ্লেভার', thType:'ধরন', thStock:'স্টক', thLevel:'লেভেল', thSold:'এই সপ্তাহে বিক্রি', thStatus2:'অবস্থা',
+  fruit:'ফল', veg:'সবজি', inStock:'স্টকে আছে', lowSt:'কম', critical:'জরুরি', pouches:n=>`${n}টি`, noMatch:'কিছু পাওয়া যায়নি',
+  cTotal:'মোট কাস্টমার', cNew:'এই মাসে নতুন', cRepeat:'আবার কিনেছেন', cAvg:'গড় অর্ডার', cRepeatSub:'২+ অর্ডার করেছেন', cNewSub:'গত মাসের চেয়ে ▲ ১৪%', cTotalSub:'শুরু থেকে এ পর্যন্ত', cAvgSub:'শেষ ৩০ দিন',
+  srcTitle:'কাস্টমার কোথা থেকে আসছে', srcSub:'শেষ ৩০ দিনের নতুন কাস্টমার', topCust:'টপ কাস্টমার', topCustSub:'মোট কেনাকাটা অনুযায়ী',
+  thName:'কাস্টমার', thOrders:'অর্ডার', thSpent:'মোট কেনা', thLast:'শেষ অর্ডার', thSource:'কোথা থেকে', newBadge:'নতুন',
+  sStore:'দোকানের তথ্য', sStoreName:'দোকানের নাম', sPhone:'ফোন নম্বর', sAddress:'ওয়্যারহাউসের ঠিকানা',
+  sDelivery:'ডেলিভারি চার্জ', sInside:'ঢাকার ভেতরে (৳)', sOutside:'ঢাকার বাইরে (৳)', sFree:'এর বেশি অর্ডারে ফ্রি ডেলিভারি (৳, ০ = বন্ধ)',
+  sPay:'পেমেন্ট পদ্ধতি', sNotif:'নোটিফিকেশন', nNew:'নতুন অর্ডার এলে জানাও', nLow:'স্টক ১৫%-এর নিচে নামলে জানাও', nDaily:'প্রতিদিন রাত ১০টায় বিক্রির সারাংশ',
+  sLook:'দেখতে কেমন', sLang:'ভাষা', sDark:'ডার্ক মোড', save:'সেভ করুন', saved:'সেভ হয়েছে ✓', reset:'আগের মতো করুন',
+});
+Object.assign(T.en, {
+  pgOrders:'Orders', pgOrdersSub:'Orders from the last 3 days', pgProducts:'Products', pgProductsSub:'Packs and flavour stock',
+  pgCustomers:'Customers', pgCustomersSub:'Your best customers', pgSettings:'Settings', pgSettingsSub:'Store details, delivery and payments',
+  phOrders:'Search order no., customer or area…', phProducts:'Search products or flavours…', phCustomers:'Search customer name or area…',
+  fAll:'All', thDate:'Date & time', shown:n=>`Showing ${n} orders`,
+  packsTitle:'Packs', packsSub:'What is on sale on the website', regular:'Regular price', soldWeek:'Sold this week', revenue:'Revenue', active:'Active',
+  invTitle:'Flavour stock', invSub:'50 g pouches · warehouse holds up to 400 each', thFlavour:'Flavour', thType:'Type', thStock:'Stock', thLevel:'Level', thSold:'Sold this week', thStatus2:'Status',
+  fruit:'Fruit', veg:'Vegetable', inStock:'In stock', lowSt:'Low', critical:'Critical', pouches:n=>`${n}`, noMatch:'Nothing found',
+  cTotal:'Total customers', cNew:'New this month', cRepeat:'Repeat buyers', cAvg:'Avg. order', cRepeatSub:'Ordered 2+ times', cNewSub:'▲ 14% vs. last month', cTotalSub:'All time', cAvgSub:'Last 30 days',
+  srcTitle:'Where customers come from', srcSub:'New customers, last 30 days', topCust:'Top customers', topCustSub:'By total spent',
+  thName:'Customer', thOrders:'Orders', thSpent:'Total spent', thLast:'Last order', thSource:'Source', newBadge:'New',
+  sStore:'Store details', sStoreName:'Store name', sPhone:'Phone', sAddress:'Warehouse address',
+  sDelivery:'Delivery charges', sInside:'Inside Dhaka (৳)', sOutside:'Outside Dhaka (৳)', sFree:'Free delivery above (৳, 0 = off)',
+  sPay:'Payment methods', sNotif:'Notifications', nNew:'Alert me on every new order', nLow:'Alert me when stock drops below 15%', nDaily:'Daily sales summary at 10 PM',
+  sLook:'Appearance', sLang:'Language', sDark:'Dark mode', save:'Save changes', saved:'Saved ✓', reset:'Reset',
+});
+
+const today = {bn:'আজ', en:'Today'};
+orders.forEach(o => o.day = today);
+const olderOrders = [
+  {id:'SC-20459', name:{bn:'মেহেদী হাসান',en:'Mehedi Hasan'}, area:{bn:'খিলগাঁও, ঢাকা',en:'Khilgaon, Dhaka'}, pack:P.weekly, day:{bn:'২৬ নভে',en:'26 Nov'}, time:{bn:'রাত ৯:১২',en:'9:12 PM'}, pay:PAY.bkash, total:1099+70, st:'delivered'},
+  {id:'SC-20458', name:{bn:'আয়েশা সিদ্দিকা',en:'Ayesha Siddika'}, area:{bn:'চাষাড়া, নারায়ণগঞ্জ',en:'Chashara, Narayanganj'}, pack:P.family, day:{bn:'২৬ নভে',en:'26 Nov'}, time:{bn:'রাত ৮:৪০',en:'8:40 PM'}, pay:PAY.cod, total:1999+130, st:'pending'},
+  {id:'SC-20457', name:{bn:'রফিকুল ইসলাম',en:'Rafiqul Islam'}, area:{bn:'হালিশহর, চট্টগ্রাম',en:'Halishahar, Chattogram'}, pack:P.trial, day:{bn:'২৬ নভে',en:'26 Nov'}, time:{bn:'সন্ধ্যা ৭:০৫',en:'7:05 PM'}, pay:PAY.cod, total:399+130, st:'cancelled'},
+  {id:'SC-20456', name:{bn:'নাদিয়া রহমান',en:'Nadia Rahman'}, area:{bn:'মিরপুর ২, ঢাকা',en:'Mirpur 2, Dhaka'}, pack:P.family, day:{bn:'২৬ নভে',en:'26 Nov'}, time:{bn:'বিকেল ৫:৩০',en:'5:30 PM'}, pay:PAY.nagad, total:1999+70, st:'delivered'},
+  {id:'SC-20455', name:{bn:'কামরুল হাসান',en:'Kamrul Hasan'}, area:{bn:'টঙ্গী, গাজীপুর',en:'Tongi, Gazipur'}, pack:P.weekly2, day:{bn:'২৬ নভে',en:'26 Nov'}, time:{bn:'বিকেল ৩:১৫',en:'3:15 PM'}, pay:PAY.cod, total:2198+130, st:'pending'},
+  {id:'SC-20454', name:{bn:'সুমাইয়া আক্তার',en:'Sumaiya Akter'}, area:{bn:'মহাখালী, ঢাকা',en:'Mohakhali, Dhaka'}, pack:P.trial2, day:{bn:'২৫ নভে',en:'25 Nov'}, time:{bn:'রাত ৯:৪৮',en:'9:48 PM'}, pay:PAY.bkash, total:798+70, st:'delivered'},
+  {id:'SC-20453', name:{bn:'তাহমিদ চৌধুরী',en:'Tahmid Chowdhury'}, area:{bn:'জাহাজ কোম্পানি মোড়, রংপুর',en:'Jahaj Company Mor, Rangpur'}, pack:P.weekly, day:{bn:'২৫ নভে',en:'25 Nov'}, time:{bn:'সন্ধ্যা ৬:২২',en:'6:22 PM'}, pay:PAY.cod, total:1099+130, st:'pending'},
+  {id:'SC-20452', name:{bn:'লামিয়া হক',en:'Lamia Haque'}, area:{bn:'ধানমন্ডি, ঢাকা',en:'Dhanmondi, Dhaka'}, pack:P.family, day:{bn:'২৫ নভে',en:'25 Nov'}, time:{bn:'বিকেল ৪:১০',en:'4:10 PM'}, pay:PAY.cod, total:1999+70, st:'delivered'},
+];
+const allOrderRows = orders.concat(olderOrders);
+
+const packs = [
+  {name:{bn:'ট্রায়াল প্যাক',en:'Trial Pack'}, size:{bn:'১ × ৫০ গ্রাম',en:'1 × 50 g'}, price:399, regular:null, sold:58, icon:'🍌',
+   note:{bn:'প্রথমবার যাঁরা কিনছেন',en:'For first-time buyers'}},
+  {name:{bn:'সাপ্তাহিক প্যাক',en:'Weekly Pack'}, size:{bn:'৩ × ৫০ গ্রাম',en:'3 × 50 g'}, price:1099, regular:1197, sold:97, icon:'🥕',
+   note:{bn:'সবচেয়ে বেশি বিক্রি',en:'Best seller'}},
+  {name:{bn:'ফ্যামিলি কম্বো',en:'Family Combo'}, size:{bn:'৬ × ৫০ গ্রাম',en:'6 × 50 g'}, price:1999, regular:2394, sold:64, icon:'🧺',
+   note:{bn:'সবচেয়ে বেশি আয়',en:'Highest revenue'}},
+];
+const flavours = [
+  {name:{bn:'কলা ক্রিস্পস',en:'Banana Crisps'}, type:'fruit', stock:286, sold:104, icon:'🍌'},
+  {name:{bn:'কাঁঠাল ক্রিস্পস',en:'Jackfruit Crisps'}, type:'fruit', stock:38, sold:97, icon:'🟡'},
+  {name:{bn:'কিউই ক্রিস্পস',en:'Kiwi Crisps'}, type:'fruit', stock:64, sold:88, icon:'🥝'},
+  {name:{bn:'স্ট্রবেরি ক্রিস্পস',en:'Strawberry Crisps'}, type:'fruit', stock:131, sold:91, icon:'🍓'},
+  {name:{bn:'ঢেঁড়স ক্রিস্পস',en:'Okra Crisps'}, type:'veg', stock:112, sold:83, icon:'🌿'},
+  {name:{bn:'গাজর ক্রিস্পস',en:'Carrot Crisps'}, type:'veg', stock:254, sold:96, icon:'🥕'},
+  {name:{bn:'মিষ্টি আলু ক্রিস্পস',en:'Sweet Potato Crisps'}, type:'veg', stock:148, sold:92, icon:'🍠'},
+  {name:{bn:'শিম ক্রিস্পস',en:'Bean Crisps'}, type:'veg', stock:219, sold:82, icon:'🫛'},
+];
+const STOCK_MAX = 400;
+
+const SRC = {fb:{bn:'ফেসবুক',en:'Facebook'}, web:{bn:'ওয়েবসাইট',en:'Website'}, ref:{bn:'রেফারেল',en:'Referral'}};
+const customers = [
+  {name:{bn:'সাকিব হাসান',en:'Sakib Hasan'}, area:{bn:'গুলশান ২, ঢাকা',en:'Gulshan 2, Dhaka'}, orders:4, spent:10272, last:today, src:SRC.ref},
+  {name:{bn:'নুসরাত জাহান',en:'Nusrat Jahan'}, area:{bn:'ধানমন্ডি, ঢাকা',en:'Dhanmondi, Dhaka'}, orders:6, spent:9874, last:today, src:SRC.fb},
+  {name:{bn:'আরিফ হোসেন',en:'Arif Hossain'}, area:{bn:'বনানী, ঢাকা',en:'Banani, Dhaka'}, orders:5, spent:8915, last:today, src:SRC.web},
+  {name:{bn:'ফারহানা ইসলাম',en:'Farhana Islam'}, area:{bn:'মিরপুর ১০, ঢাকা',en:'Mirpur 10, Dhaka'}, orders:4, spent:5672, last:today, src:SRC.fb},
+  {name:{bn:'নাদিয়া রহমান',en:'Nadia Rahman'}, area:{bn:'মিরপুর ২, ঢাকা',en:'Mirpur 2, Dhaka'}, orders:3, spent:5407, last:{bn:'২৬ নভে',en:'26 Nov'}, src:SRC.fb},
+  {name:{bn:'লামিয়া হক',en:'Lamia Haque'}, area:{bn:'ধানমন্ডি, ঢাকা',en:'Dhanmondi, Dhaka'}, orders:3, spent:4537, last:{bn:'২৫ নভে',en:'25 Nov'}, src:SRC.web},
+  {name:{bn:'জান্নাতুল ফেরদৌস',en:'Jannatul Ferdous'}, area:{bn:'সাহেব বাজার, রাজশাহী',en:'Shaheb Bazar, Rajshahi'}, orders:2, spent:4258, last:today, src:SRC.fb},
+  {name:{bn:'তানভীর আহমেদ',en:'Tanvir Ahmed'}, area:{bn:'আগ্রাবাদ, চট্টগ্রাম',en:'Agrabad, Chattogram'}, orders:3, spent:3687, last:today, src:SRC.fb},
+  {name:{bn:'মাহমুদুল করিম',en:'Mahmudul Karim'}, area:{bn:'উত্তরা, ঢাকা',en:'Uttara, Dhaka'}, orders:2, spent:1638, last:today, src:SRC.ref},
+  {name:{bn:'শারমিন সুলতানা',en:'Sharmin Sultana'}, area:{bn:'সোনাডাঙ্গা, খুলনা',en:'Sonadanga, Khulna'}, orders:1, spent:1229, last:today, src:SRC.fb},
+];
+const sources = [{s:SRC.fb, pct:58}, {s:SRC.web, pct:27}, {s:SRC.ref, pct:15}];
+
+/* ---------- Helpers ---------- */
+const q = () => document.getElementById('search').value.trim().toLowerCase();
+const both = (...fields) => fields.flatMap(f => f && typeof f === 'object' ? [f.bn, f.en] : [f]).join(' ').toLowerCase();
+const pageHead = (title, sub, extra='') =>
+  `<div class="head"><div><h1>${title}</h1><p>${sub}</p></div>${extra}</div>`;
+const statCard = (label, value, sub) =>
+  `<div class="card stat"><div class="label">${label}</div><div class="value">${value}</div><div class="sub">${sub}</div></div>`;
+const stockLevel = s => { const pct = s / STOCK_MAX * 100; return pct < 15 ? 'critical' : pct < 40 ? 'low' : 'ok'; };
+
+/* ---------- Orders page ---------- */
+let orderFilter = 'all';
+function renderOrdersPage(){
+  const el = document.getElementById('page-orders');
+  const counts = {all: allOrderRows.length};
+  ['pending','delivered','cancelled'].forEach(s => counts[s] = allOrderRows.filter(o => o.st === s).length);
+  const rows = allOrderRows.filter(o => (orderFilter === 'all' || o.st === orderFilter) &&
+    (!q() || both(o.id, stLabel[o.st], o.name, o.area, o.pack, o.pay, o.day).includes(q())));
+  const tabs = ['all','pending','delivered','cancelled'].map(s =>
+    `<button class="${orderFilter===s?'on':''}" data-filter="${s}" role="tab" aria-selected="${orderFilter===s}">${s==='all'?t('fAll'):stLabel[s]} <span class="tab-n">${num(counts[s])}</span></button>`).join('');
+  el.innerHTML = pageHead(t('pgOrders'), t('pgOrdersSub')) + `
+    <section class="card panel">
+      <div class="panel-h"><div class="seg" role="tablist" id="orderTabs">${tabs}</div><div class="sub">${t('shown')(num(rows.length))}</div></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>${t('thOrder')}</th><th>${t('thCust')}</th><th>${t('thPack')}</th><th>${t('thDate')}</th><th>${t('thPay')}</th><th class="num">${t('thTotal')}</th><th>${t('thStatus')}</th></tr></thead>
+        <tbody>${rows.length ? rows.map(o => `
+          <tr><td class="oid">#${o.id}</td>
+            <td class="cust"><b>${L(o.name)}</b><span>${L(o.area)}</span></td>
+            <td>${L(o.pack)}</td><td>${L(o.day)}, ${L(o.time)}</td><td>${L(o.pay)}</td>
+            <td class="num"><b>${tk(o.total)}</b></td>
+            <td><span class="badge b-${o.st}">${stLabel[o.st]}</span></td></tr>`).join('')
+          : `<tr><td colspan="7" class="empty">${t('empty')}</td></tr>`}</tbody>
+      </table></div>
+    </section>`;
+  el.querySelectorAll('#orderTabs button').forEach(b => b.onclick = () => { orderFilter = b.dataset.filter; renderOrdersPage(); });
+}
+
+/* ---------- Products page ---------- */
+function renderProductsPage(){
+  const el = document.getElementById('page-products');
+  const packRows = packs.filter(p => !q() || both(p.name, p.size, p.note).includes(q()));
+  const flavRows = flavours.filter(f => !q() || both(f.name, T.bn[f.type], T.en[f.type]).includes(q()));
+  const lvlTxt = {ok:t('inStock'), low:t('lowSt'), critical:t('critical')};
+  const lvlBadge = {ok:'b-delivered', low:'b-pending', critical:'b-cancelled'};
+  el.innerHTML = pageHead(t('pgProducts'), t('pgProductsSub')) + `
+    <section>
+      <div class="section-h"><h2>${t('packsTitle')}</h2><span class="sub">${t('packsSub')}</span></div>
+      <div class="pack-grid">${packRows.length ? packRows.map(p => `
+        <div class="card pack">
+          <div class="pack-top"><div class="thumb big">${p.icon}</div><span class="badge b-delivered">${t('active')}</span></div>
+          <h3>${L(p.name)}</h3><div class="sub">${L(p.size)} · ${L(p.note)}</div>
+          <div class="price">${tk(p.price)}${p.regular ? ` <s>${tk(p.regular)}</s>` : ''}</div>
+          <div class="pack-stats">
+            <div><span class="sub">${t('soldWeek')}</span><b>${t('packs')(num(p.sold))}</b></div>
+            <div><span class="sub">${t('revenue')}</span><b>${tk(p.sold * p.price)}</b></div>
+          </div>
+        </div>`).join('') : `<div class="card empty">${t('noMatch')}</div>`}
+      </div>
+    </section>
+    <section class="card panel">
+      <div class="panel-h"><div><h2>${t('invTitle')}</h2><div class="sub">${t('invSub')}</div></div></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>${t('thFlavour')}</th><th>${t('thType')}</th><th class="num">${t('thStock')}</th><th style="width:22%">${t('thLevel')}</th><th class="num">${t('thSold')}</th><th>${t('thStatus2')}</th></tr></thead>
+        <tbody>${flavRows.length ? flavRows.map(f => { const lv = stockLevel(f.stock); return `
+          <tr><td><span class="flav"><span class="thumb sm">${f.icon}</span><b>${L(f.name)}</b></span></td>
+            <td>${t(f.type)}</td><td class="num"><b>${t('pouches')(num(f.stock))}</b></td>
+            <td><div class="bar-track"><div class="bar-fill ${lv==='critical'?'low':lv==='low'?'mid':''}" style="width:${f.stock/STOCK_MAX*100}%"></div></div></td>
+            <td class="num">${num(f.sold)}</td>
+            <td><span class="badge ${lvlBadge[lv]}">${lvlTxt[lv]}</span></td></tr>`; }).join('')
+          : `<tr><td colspan="6" class="empty">${t('noMatch')}</td></tr>`}</tbody>
+      </table></div>
+    </section>`;
+}
+
+/* ---------- Customers page ---------- */
+function renderCustomersPage(){
+  const el = document.getElementById('page-customers');
+  const rows = customers.filter(c => !q() || both(c.name, c.area, c.src).includes(q()));
+  el.innerHTML = pageHead(t('pgCustomers'), t('pgCustomersSub')) + `
+    <section class="stats">
+      ${statCard(t('cTotal'), num(1284), t('cTotalSub'))}
+      ${statCard(t('cNew'), num(212), `<span class="up">${t('cNewSub')}</span>`)}
+      ${statCard(t('cRepeat'), num(38) + '%', t('cRepeatSub'))}
+      ${statCard(t('cAvg'), tk(1161), t('cAvgSub'))}
+    </section>
+    <section class="grid-2 cust-grid">
+      <div class="card panel">
+        <div class="panel-h"><div><h2>${t('topCust')}</h2><div class="sub">${t('topCustSub')}</div></div></div>
+        <div class="table-wrap"><table style="min-width:620px">
+          <thead><tr><th>${t('thName')}</th><th class="num">${t('thOrders')}</th><th class="num">${t('thSpent')}</th><th>${t('thLast')}</th><th>${t('thSource')}</th></tr></thead>
+          <tbody>${rows.length ? rows.map(c => `
+            <tr><td><div class="flav"><div class="avatar sm" aria-hidden="true">${L(c.name).slice(0, lang==='bn'?2:1)}</div><div class="cust"><b>${L(c.name)}${c.orders===1?` <em class="badge b-pending tiny">${t('newBadge')}</em>`:''}</b><span>${L(c.area)}</span></div></div></td>
+              <td class="num">${num(c.orders)}</td><td class="num"><b>${tk(c.spent)}</b></td><td>${L(c.last)}</td><td>${L(c.src)}</td></tr>`).join('')
+            : `<tr><td colspan="5" class="empty">${t('noMatch')}</td></tr>`}</tbody>
+        </table></div>
+      </div>
+      <div class="card panel">
+        <div class="panel-h"><div><h2>${t('srcTitle')}</h2><div class="sub">${t('srcSub')}</div></div></div>
+        <ul class="list">${sources.map(s => `
+          <li class="item"><div class="item-main"><b>${L(s.s)}</b><div class="bar-track"><div class="bar-fill" style="width:${s.pct}%"></div></div></div>
+            <div class="item-num">${num(s.pct)}%<span>${num(Math.round(212 * s.pct / 100))}</span></div></li>`).join('')}
+        </ul>
+      </div>
+    </section>`;
+}
+
+/* ---------- Settings page ---------- */
+const DEFAULT_SETTINGS = {storeName:'সবুজ ক্রাঞ্চ', phone:'০১৭১২-৩৪৫৬৭৮', address:'ঢাকা, বাংলাদেশ', inside:70, outside:130, free:0,
+  cod:true, bkash:true, nagad:true, nNew:true, nLow:true, nDaily:false};
+function loadSettings(){ try { return {...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem('sc-settings') || '{}')}; } catch (e) { return {...DEFAULT_SETTINGS}; } }
+function renderSettingsPage(){
+  const el = document.getElementById('page-settings'), s = loadSettings();
+  const field = (key, label, type='text') => `<label class="field"><span>${label}</span><input type="${type}" name="${key}" value="${esc(String(s[key]))}" ${type==='number'?'min="0" step="10"':''}></label>`;
+  const sw = (key, label, checked) => `<label class="switch-row"><span>${label}</span><input type="checkbox" name="${key}" ${checked?'checked':''}><span class="switch" aria-hidden="true"></span></label>`;
+  el.innerHTML = pageHead(t('pgSettings'), t('pgSettingsSub')) + `
+    <form id="settingsForm" class="settings">
+      <section class="card panel"><h2>${t('sStore')}</h2>${field('storeName', t('sStoreName'))}${field('phone', t('sPhone'), 'tel')}${field('address', t('sAddress'))}</section>
+      <section class="card panel"><h2>${t('sDelivery')}</h2>${field('inside', t('sInside'), 'number')}${field('outside', t('sOutside'), 'number')}${field('free', t('sFree'), 'number')}</section>
+      <section class="card panel"><h2>${t('sPay')}</h2>${sw('cod', L(PAY.cod), s.cod)}${sw('bkash', L(PAY.bkash), s.bkash)}${sw('nagad', L(PAY.nagad), s.nagad)}</section>
+      <section class="card panel"><h2>${t('sNotif')}</h2>${sw('nNew', t('nNew'), s.nNew)}${sw('nLow', t('nLow'), s.nLow)}${sw('nDaily', t('nDaily'), s.nDaily)}</section>
+      <section class="card panel"><h2>${t('sLook')}</h2>
+        <div class="switch-row"><span>${t('sLang')}</span><div class="seg" id="setLang"><button type="button" class="${lang==='bn'?'on':''}" data-l="bn">বাংলা</button><button type="button" class="${lang==='en'?'on':''}" data-l="en">English</button></div></div>
+        <label class="switch-row"><span>${t('sDark')}</span><input type="checkbox" id="setDark" ${document.documentElement.dataset.theme==='dark'?'checked':''}><span class="switch" aria-hidden="true"></span></label>
+      </section>
+      <div class="form-actions"><span class="saved-msg" id="savedMsg" role="status"></span><button type="button" class="btn ghost" id="resetBtn">${t('reset')}</button><button type="submit" class="btn">${t('save')}</button></div>
+    </form>`;
+  const form = el.querySelector('#settingsForm');
+  form.onsubmit = e => {
+    e.preventDefault();
+    const data = {};
+    Object.keys(DEFAULT_SETTINGS).forEach(k => {
+      const inp = form.elements[k];
+      data[k] = inp.type === 'checkbox' ? inp.checked : inp.type === 'number' ? Number(inp.value) : inp.value;
+    });
+    try { localStorage.setItem('sc-settings', JSON.stringify(data)); } catch (err) {}
+    const m = el.querySelector('#savedMsg'); m.textContent = t('saved'); setTimeout(() => m.textContent = '', 2500);
+  };
+  el.querySelector('#resetBtn').onclick = () => { try { localStorage.removeItem('sc-settings'); } catch (err) {} renderSettingsPage(); };
+  el.querySelectorAll('#setLang button').forEach(b => b.onclick = () => { if (b.dataset.l !== lang) document.getElementById('langBtn').click(); });
+  el.querySelector('#setDark').onchange = e => setTheme(e.target.checked ? 'dark' : 'light');
+}
+
+/* ---------- Router ---------- */
+const PAGES = ['dashboard','orders','products','customers','settings'];
+const PAGE_RENDER = {orders:renderOrdersPage, products:renderProductsPage, customers:renderCustomersPage, settings:renderSettingsPage};
+const PAGE_PH = {dashboard:'searchPh', orders:'phOrders', products:'phProducts', customers:'phCustomers', settings:'searchPh'};
+let page = 'dashboard';
+function currentPage(){ const h = location.hash.slice(1); return PAGES.includes(h) ? h : 'dashboard'; }
+function renderPage(){
+  PAGES.forEach(p => document.getElementById('page-' + p).hidden = p !== page);
+  document.querySelectorAll('.nav a').forEach(a => {
+    const on = a.dataset.page === page;
+    a.classList.toggle('active', on);
+    on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+  });
+  const s = document.getElementById('search');
+  s.placeholder = t(PAGE_PH[page]);
+  s.closest('.search').style.visibility = page === 'settings' ? 'hidden' : '';
+  if (PAGE_RENDER[page]) PAGE_RENDER[page]();
+}
+addEventListener('hashchange', () => {
+  page = currentPage();
+  document.getElementById('search').value = '';
+  renderPage();
+  // The chart measures its box, so redraw it once the dashboard is visible again
+  if (page === 'dashboard') { renderOrders(); drawTotals(); drawChart(); }
+  toggle(false);
+  scrollTo(0, 0);
+});
+document.getElementById('search').addEventListener('input', () => {
+  if (page === 'dashboard') renderOrders(); else if (PAGE_RENDER[page] && page !== 'settings') PAGE_RENDER[page]();
+});
+page = currentPage();
+
+/* ---------- Render all ---------- */
+function renderAll(){
+  applyStatic(); renderStats(); renderLists(); renderOrders(); renderPage();
+  if (page === 'dashboard') { drawTotals(); drawChart(); }
+}
+renderAll();
+
+document.getElementById('langBtn').onclick = () => {
+  lang = lang === 'bn' ? 'en' : 'bn';
+  try { localStorage.setItem('sc-lang', lang); } catch (e) {}
+  renderAll();
+};
+
+/* ---------- Mobile menu ---------- */
+const sb = document.getElementById('sidebar'), ov = document.getElementById('overlay');
+const toggle = open => { sb.classList.toggle('open', open); ov.classList.toggle('show', open); };
+document.getElementById('menuBtn').onclick = () => toggle(true);
+ov.onclick = () => toggle(false);
+
+/* ---------- Dark mode ---------- */
+const moon = '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
+const sun = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+function setTheme(th){
+  document.documentElement.dataset.theme = th;
+  document.getElementById('themeIcon').innerHTML = th === 'dark' ? sun : moon;
+  try { localStorage.setItem('sc-theme', th); } catch (e) {}
+}
+let saved = 'light';
+try { saved = localStorage.getItem('sc-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch (e) {}
+setTheme(saved);
+document.getElementById('themeBtn').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+</script>
+</body>
+</html>
